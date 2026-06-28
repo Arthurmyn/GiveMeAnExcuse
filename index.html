@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ОправдАНИЕ 🎲</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #09090f;
+  overflow-x: hidden;
+  padding: 20px 16px;
+}
+
+/* — NOISE TEXTURE — */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.04;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* — GLOW ORBS — */
+.orb {
+  position:fixed;border-radius:50%;
+  pointer-events:none;z-index:0;
+  filter:blur(100px);
+}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,#7c3aed,transparent 70%);top:-180px;left:-150px;opacity:.5;animation:drift1 12s ease-in-out infinite;}
+.orb2{width:420px;height:420px;background:radial-gradient(circle,#ec4899,transparent 70%);bottom:-140px;right:-120px;opacity:.45;animation:drift2 15s ease-in-out infinite;}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,#f59e0b,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);opacity:.2;animation:drift3 10s ease-in-out infinite;}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,60px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-40px)}}
+@keyframes drift3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.3)}}
+
+/* — CARD — */
+.wrap {
+  position:relative;z-index:1;
+  width:100%;max-width:640px;
+  display:flex;flex-direction:column;
+  align-items:center;gap:0;
+}
+
+.top-label {
+  font-family:'Unbounded',sans-serif;
+  font-size:.62rem;
+  font-weight:700;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:#a78bfa;
+  margin-bottom:16px;
+}
+
+.hero-title {
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(1.7rem,7vw,3rem);
+  font-weight:900;
+  color:#fff;
+  text-align:center;
+  line-height:1.15;
+  margin-bottom:8px;
+}
+.hero-title .hi { color:#ec4899; }
+
+.sub {
+  font-size:.9rem;
+  color:rgba(255,255,255,.38);
+  text-align:center;
+  margin-bottom:36px;
+  font-weight:500;
+}
+
+/* excuse box */
+.excuse-box {
+  width:100%;
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+  border:1.5px solid rgba(255,255,255,.09);
+  padding:36px 32px;
+  min-height:160px;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  margin-bottom:28px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .4s;
+}
+.excuse-box::before {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.12),transparent 70%);
+  pointer-events:none;
+}
+.excuse-box.lit { border-color:rgba(236,72,153,.35); }
+.excuse-box.lit::before {
+  background:radial-gradient(ellipse at 50% 0%,rgba(236,72,153,.18),transparent 70%);
+}
+
+.hint-text {
+  font-size:1rem;
+  color:rgba(255,255,255,.25);
+  font-weight:700;
+  line-height:1.6;
+}
+
+.excuse-text {
+  font-size:clamp(1.05rem,3.8vw,1.4rem);
+  font-weight:700;
+  color:#fff;
+  line-height:1.65;
+  display:none;
+}
+.excuse-text.show {
+  display:block;
+  animation:slideUp .45s cubic-bezier(.34,1.56,.64,1) both;
+}
+.excuse-text.reshake {
+  display:block;
+  animation:reshake .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(24px) scale(.93)}
+  60%{transform:translateY(-5px) scale(1.04)}
+  to{opacity:1;transform:none}
+}
+@keyframes reshake{
+  0%{opacity:0;transform:scale(.9) rotate(-2deg)}
+  25%{transform:scale(1.06) rotate(2deg)}
+  50%{transform:scale(.97) rotate(-1deg)}
+  75%{transform:scale(1.02) rotate(1deg)}
+  100%{opacity:1;transform:none}
+}
+
+/* category badge */
+.badge {
+  display:inline-block;
+  font-size:.7rem;font-weight:900;
+  text-transform:uppercase;letter-spacing:.12em;
+  padding:3px 10px;
+  border-radius:100px;
+  margin-bottom:10px;
+}
+.badge-cosmic{background:rgba(167,139,250,.18);color:#c4b5fd;}
+.badge-domestic{background:rgba(251,191,36,.14);color:#fde68a;}
+.badge-tech{background:rgba(52,211,153,.14);color:#6ee7b7;}
+.badge-human{background:rgba(236,72,153,.14);color:#f9a8d4;}
+.badge-animal{background:rgba(251,113,133,.14);color:#fca5a5;}
+
+/* PAYWALL */
+.paywall-box {
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.paywall-emoji { font-size:2.8rem; }
+.paywall-title {
+  font-family:'Unbounded',sans-serif;
+  font-size:1.05rem;font-weight:900;
+  color:#fbbf24;text-align:center;
+  line-height:1.4;
+}
+.paywall-sub {
+  font-size:.85rem;color:rgba(255,255,255,.4);
+  text-align:center;
+}
+
+/* — BUTTONS ROW — */
+.btns {
+  display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;
+  width:100%;
+  margin-bottom:20px;
+}
+
+.btn-main {
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(.85rem,3.5vw,1rem);
+  font-weight:900;
+  color:#fff;
+  border:none;
+  border-radius:100px;
+  padding:18px 38px;
+  cursor:pointer;
+  background:linear-gradient(120deg,#7c3aed,#ec4899,#f59e0b);
+  background-size:300% 300%;
+  animation:btnShimmer 4s ease infinite;
+  box-shadow:0 0 0 0 rgba(236,72,153,.5), 0 8px 32px rgba(124,58,237,.5);
+  transition:transform .15s, box-shadow .15s;
+  position:relative;
+  overflow:hidden;
+}
+.btn-main::after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.15),transparent 60%);
+  transform:translateX(-100%);
+  transition:transform .5s;
+}
+.btn-main:hover::after{transform:translateX(100%);}
+.btn-main:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 4px rgba(236,72,153,.25),0 12px 40px rgba(124,58,237,.6);}
+.btn-main:active{transform:scale(.97);}
+.btn-main:disabled{opacity:.3;cursor:not-allowed;animation:none;transform:none;}
+@keyframes btnShimmer{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+
+.btn-copy {
+  font-family:'Nunito',sans-serif;
+  font-size:.9rem;font-weight:900;
+  color:rgba(255,255,255,.7);
+  background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.14);
+  border-radius:100px;
+  padding:18px 26px;
+  cursor:pointer;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.btn-copy:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;}
+.btn-copy:active{transform:scale(.97);}
+.btn-copy.ok{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4);color:#34d399;}
+.btn-copy:disabled{opacity:.25;cursor:not-allowed;}
+
+.btn-access {
+  font-family:'Unbounded',sans-serif;
+  font-size:.8rem;font-weight:900;
+  color:#09090f;
+  background:linear-gradient(90deg,#fbbf24,#f59e0b);
+  border:none;
+  border-radius:100px;
+  padding:14px 30px;
+  cursor:pointer;
+  box-shadow:0 6px 24px rgba(251,191,36,.35);
+  transition:transform .15s,box-shadow .15s;
+}
+.btn-access:hover{transform:scale(1.05);box-shadow:0 8px 32px rgba(251,191,36,.55);}
+.btn-access:active{transform:scale(.97);}
+
+/* — ATTEMPTS — */
+.attempts-row {
+  display:flex;align-items:center;gap:10px;
+  font-size:.78rem;font-weight:700;
+  color:rgba(255,255,255,.28);
+}
+.pips {
+  display:flex;gap:5px;
+}
+.pip {
+  width:10px;height:10px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+  transition:background .3s,box-shadow .3s;
+}
+.pip.on {
+  background:#ec4899;
+  box-shadow:0 0 8px rgba(236,72,153,.8);
+}
+
+@media(max-width:420px){
+  .excuse-box{padding:28px 20px;}
+  .btn-main{padding:16px 28px;}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrap">
+  <div class="top-label">⚡ Генератор спасательных кругов</div>
+  <h1 class="hero-title">Почему<br/>ты <span class="hi">опоздал?</span></h1>
+  <p class="sub">Нажми — получи железное оправдание 🔒</p>
+
+  <div class="excuse-box" id="box">
+    <div id="hint" class="hint-text">Тут появится твоё<br/>идеальное оправдание 👇</div>
+    <div id="excuseWrap" style="display:none;width:100%;">
+      <div id="badge" class="badge"></div><br/>
+      <div id="excuseText" class="excuse-text"></div>
+    </div>
+    <div class="paywall-box" id="paywall">
+      <div class="paywall-emoji">🔒</div>
+      <div class="paywall-title">Лимит исчерпан, опоздун 😅<br/>Больше оправданий нет</div>
+      <div class="paywall-sub">Или есть... за денежку 🤌</div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="btn-main" id="btnGen">Дай оправдание 🎲</button>
+    <button class="btn-copy" id="btnCopy" disabled>📋 Скопировать</button>
+  </div>
+
+  <div class="attempts-row">
+    <span>Осталось попыток:</span>
+    <div class="pips" id="pips">
+      <div class="pip" id="p0"></div>
+      <div class="pip" id="p1"></div>
+      <div class="pip" id="p2"></div>
+    </div>
+  </div>
+</div>
+
+<button class="btn-access" id="btnAccess" style="display:none;margin-top:16px;position:relative;z-index:1;">💳 Получить полный доступ</button>
+
+<script>
+const EXCUSES = [
+  // — ЖИВОТНЫЕ —
+  {cat:'animal', badge:'badge-animal', text:'🐈 Кот намеренно лёг на зарядку в 3 ночи. Телефон сдох. Будильника не было. Он знал, что делал.'},
+  {cat:'animal', badge:'badge-animal', text:'🐕 Собака съела мой ключ от квартиры. Пришлось ждать слесаря, который пришёл через три часа и тоже опоздал.'},
+  {cat:'animal', badge:'badge-animal', text:'🕊️ Голубь сел на мою машину и смотрел на меня так, что я не смог его прогнать. Это длилось 25 минут.'},
+  {cat:'animal', badge:'badge-animal', text:'🐿️ Белка уронила каштан на капот ровно в момент старта — решил это знак, лучше переждать.'},
+  {cat:'animal', badge:'badge-animal', text:'🦆 Утки переходили дорогу. Медленно. Все двадцать семь. С достоинством.'},
+
+  // — ТЕХНОЛОГИИ —
+  {cat:'tech', badge:'badge-tech', text:'💻 Ноутбук решил обновиться прямо перед выходом. Windows написал «Не выключайте ПК». Я послушался. 47 минут.'},
+  {cat:'tech', badge:'badge-tech', text:'📱 Телефон попросил Face ID. Не узнал меня без кофе. Я тоже себя не узнал. Долго разбирались.'},
+  {cat:'tech', badge:'badge-tech', text:'🗺️ Навигатор проложил маршрут через деревню Малые Кряки. Там нет асфальта. Зато есть коровы.'},
+  {cat:'tech', badge:'badge-tech', text:'🔋 AirPods разрядились на середине мотивирующего подкаста «Как не опаздывать». Пришлось дойти до конца мысли.'},
+  {cat:'tech', badge:'badge-tech', text:'📡 Яндекс.Карты показали пробку в 0 баллов. По факту — апокалипсис. Яндекс извинился. Опоздание осталось.'},
+
+  // — БЫТОВЫЕ КАТАСТРОФЫ —
+  {cat:'domestic', badge:'badge-domestic', text:'🫖 Поставил чайник, открыл YouTube на 1 минуту. Очнулся через 54 минуты в Рекомендациях. Чайник давно остыл.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🧦 Не мог найти второй носок 20 минут. Нашёл в холодильнике. Не помню как он туда попал. Ты тоже не хочешь знать.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🔑 Ключи лежали в кармане того пальто, которое было на мне. Искал 30 минут. Всё честно.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🚿 Уснул стоя в душе. Проснулся от холодной воды. Вода давно кончилась — просто конденсат.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🥚 Хотел «быстро» пожарить яичницу. Вовремя вспомнил, что не умею готовить. Вызвал доставку. 40 минут.'},
+  {cat:'domestic', badge:'badge-domestic', text:'📦 Курьер приехал ровно в момент выхода. Коробка не влезала в лифт. Мы оба молчали и думали о своих ошибках.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🪴 Цветок на подоконнике выглядел грустно. Полил. Потом ещё раз. Потом загуглил «почему фикус drooping» и провалился на час.'},
+  {cat:'domestic', badge:'badge-domestic', text:'💡 Выходя, заметил, что лампочка в подъезде мигает азбукой Морзе. Надо было расшифровать — вдруг важное.'},
+
+  // — ЧЕЛОВЕЧЕСКИЙ ФАКТОР —
+  {cat:'human', badge:'badge-human', text:'📞 Мама позвонила. Ты понимаешь. Объяснений не требуется. Суд удалится на совещание.'},
+  {cat:'human', badge:'badge-human', text:'👴 Бабушка попросила помочь с телефоном. «Быстро». Четыре часа спустя у неё TikTok, Telegram и NFT.'},
+  {cat:'human', badge:'badge-human', text:'🏃 Решил пробежать до работы. Свернул не туда. Финишировал в соседнем районе. Зато 8000 шагов.'},
+  {cat:'human', badge:'badge-human', text:'🛒 Зашёл «только за хлебом». Вышел с тележкой, сертификатом лояльности и новым взглядом на жизнь.'},
+  {cat:'human', badge:'badge-human', text:'🪞 Зеркало отразило меня без кофе. Оба испугались. Долго приходили в себя.'},
+  {cat:'human', badge:'badge-human', text:'🤝 Сосед попросил «буквально на секунду» помочь передвинуть диван. Диван победил. Вызвали подкрепление.'},
+  {cat:'human', badge:'badge-human', text:'😴 Будильник прозвонил. Я решил, что это сон про будильник. Логика была железной.'},
+  {cat:'human', badge:'badge-human', text:'👔 Хотел надеть рубашку. Оказалась мятой. Достал утюг. Вспомнил, что не умею гладить. Лёг обратно переосмыслить.'},
+  {cat:'human', badge:'badge-human', text:'☕ В кафе внизу новый бариста. Он учится. Я ждал флэт уайт как в аэропорту — с уважением к процессу.'},
+  {cat:'human', badge:'badge-human', text:'💇 Случайно поймал своё отражение в витрине. Пришлось срочно зайти к парикмахеру. Это была необходимость.'},
+
+  // — ТРАНСПОРТ —
+  {cat:'human', badge:'badge-human', text:'🚌 Автобус приехал. Дверь открылась в другом вагоне. Пока добежал — уехал. Это было красиво и грустно.'},
+  {cat:'human', badge:'badge-human', text:'🚗 Параллельная парковка. 14-я попытка. Принял философское поражение и уехал на другую улицу.'},
+  {cat:'human', badge:'badge-human', text:'🚇 В метро мужчина играл на саксофоне Шопена. Совесть не позволила уйти до конца произведения.'},
+  {cat:'human', badge:'badge-human', text:'🛴 Взял самокат. Приложение зависло. Стоял 20 минут с самокатом в обнимку как с заложником.'},
+  {cat:'human', badge:'badge-human', text:'⛽ Закончился бензин. Сейчас объясню: я думал, лампочка — это украшение.'},
+  {cat:'human', badge:'badge-human', text:'🚦 Светофор работал в режиме «красный → красный → чуть менее красный». Я соблюдал ПДД.'},
+
+  // — КОСМИЧЕСКИЕ —
+  {cat:'cosmic', badge:'badge-cosmic', text:'🪐 Меркурий ретроградный. Что тут ещё объяснять. Все транспортные средства подчиняются космосу.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'🌪️ Карма за опоздание в 2018 году настигла меня ровно сегодня. Вселенная методична.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'🕳️ Попал в петлю времени у лифта. Кнопка «вниз» вела наверх. Вышел через технический этаж.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'🌌 Согласно китайскому гороскопу, сегодня не мой день для перемещений. Я уважаю традиции.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'✨ Увидел падающую звезду и загадал желание добраться вовремя. Загадал неправильно. Звезда знала.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'🧿 Сглаз. Чистый, классический сглаз. Бабушка предупреждала. Я не слушал. Теперь слушаю.'},
+
+  // — АБСУРД ВЫСШЕЙ ПРОБЫ —
+  {cat:'cosmic', badge:'badge-cosmic', text:'🤖 Холодильник начал говорить человеческим голосом. Надо было дослушать — вдруг важное про продукты.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🧻 Рулон туалетной бумаги упал и раскатился по всей квартире. Собирал по принципу «обратно в рулон». Это ошибка.'},
+  {cat:'animal', badge:'badge-animal', text:'🐟 Рыбка в аквариуме смотрела на меня с укором. Пришлось объяснить ей свои жизненные приоритеты. Она не поняла.'},
+  {cat:'tech', badge:'badge-tech', text:'🖨️ Принтер решил распечатать 400 страниц пустого документа. Я не знал, что у него была такая потребность.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'🎲 Подбросил монетку — идти или ещё поспать. Монетка встала на ребро. Ждал решения вселенной.'},
+  {cat:'human', badge:'badge-human', text:'🧩 Нашёл старый пазл. 1000 деталей. Была одна лишняя. Не мог оставить это без расследования.'},
+  {cat:'domestic', badge:'badge-domestic', text:'🌡️ Термометр на улице показывал +12. По ощущениям — минус. Провёл личное метеорологическое расследование.'},
+  {cat:'animal', badge:'badge-animal', text:'🐜 Муравей тащил крошку поперёк дороги. Не мог пройти — не хотел разрушать его мечту.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'📻 Радио в машине заиграло «мою песню». Ты же понимаешь — нельзя уйти до конца. Это закон.'},
+  {cat:'tech', badge:'badge-tech', text:'🔔 Телефон вибрировал, но уведомлений не было. Час искал источник экзистенциальной тревоги.'},
+  {cat:'human', badge:'badge-human', text:'🪑 Стул показался немного не на своём месте. Переставил. Потом ещё раз. Потом ещё. Перестановка заняла 50 минут.'},
+  {cat:'cosmic', badge:'badge-cosmic', text:'🌧️ Прогноз: «малооблачно». На деле — Ноев ковчег. Ждал, пока стихия не устыдится своей лжи.'},
+];
+
+const MAX = 3;
+const KEY = 'freeAttemptsUsed';
+let lastIdx = -1;
+let currentText = '';
+let animClass = 'show';
+
+function getUsed(){ return parseInt(localStorage.getItem(KEY)||'0',10); }
+function setUsed(n){ localStorage.setItem(KEY, String(n)); }
+
+function renderPips(){
+  const used = getUsed();
+  for(let i=0;i<3;i++){
+    document.getElementById('p'+i).classList.toggle('on', i < (3-used));
+  }
+}
+
+function pickExcuse(){
+  let idx;
+  do { idx = Math.floor(Math.random()*EXCUSES.length); } while(idx===lastIdx);
+  lastIdx = idx;
+  return EXCUSES[idx];
+}
+
+function showExcuse(obj){
+  const hint = document.getElementById('hint');
+  const wrap = document.getElementById('excuseWrap');
+  const el = document.getElementById('excuseText');
+  const badge = document.getElementById('badge');
+  const box = document.getElementById('box');
+  const copy = document.getElementById('btnCopy');
+
+  hint.style.display = 'none';
+  wrap.style.display = 'block';
+
+  badge.className = 'badge ' + obj.badge;
+  const labels = {animal:'🐾 Животные',tech:'⚡ Технологии',domestic:'🏠 Быт',human:'👤 Люди',cosmic:'🌌 Мистика'};
+  badge.textContent = labels[obj.cat] || obj.cat;
+
+  el.className = 'excuse-text';
+  void el.offsetWidth;
+  el.textContent = obj.text;
+  el.classList.add(animClass);
+  animClass = animClass === 'show' ? 'reshake' : 'show';
+
+  currentText = obj.text;
+  box.classList.add('lit');
+  copy.disabled = false;
+}
+
+function showPaywall(){
+  const hint = document.getElementById('hint');
+  const wrap = document.getElementById('excuseWrap');
+  const paywall = document.getElementById('paywall');
+  const box = document.getElementById('box');
+  const gen = document.getElementById('btnGen');
+  const access = document.getElementById('btnAccess');
+  const attRow = document.querySelector('.attempts-row');
+
+  hint.style.display = 'none';
+  wrap.style.display = 'none';
+  paywall.style.display = 'flex';
+  box.style.borderColor = 'rgba(251,191,36,.35)';
+  gen.disabled = true;
+  access.style.display = 'block';
+  attRow.style.opacity = '0.3';
+}
+
+document.getElementById('btnGen').addEventListener('click', ()=>{
+  let used = getUsed();
+  if(used >= MAX){ showPaywall(); return; }
+  used++;
+  setUsed(used);
+  renderPips();
+  showExcuse(pickExcuse());
+  if(used >= MAX){
+    document.getElementById('btnGen').textContent = '🔒 Попытки кончились';
+  }
+});
+
+document.getElementById('btnCopy').addEventListener('click', async ()=>{
+  if(!currentText) return;
+  const btn = document.getElementById('btnCopy');
+  try {
+    await navigator.clipboard.writeText(currentText);
+    btn.classList.add('ok');
+    btn.textContent = '✅ Скопировано!';
+  } catch {
+    btn.textContent = '⚠️ Ошибка';
+  }
+  setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent = '📋 Скопировать'; }, 2200);
+});
+
+document.getElementById('btnAccess').addEventListener('click', ()=>{
+  alert('💳 Скоро будет доступна оплата!\n\nПодпишись и оправдывайся бесплатно бесконечно 🚀');
+});
+
+// init
+(()=>{
+  renderPips();
+  if(getUsed() >= MAX) showPaywall();
+})();
+</script>
+</body>
+</html>
